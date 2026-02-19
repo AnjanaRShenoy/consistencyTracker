@@ -1,0 +1,4 @@
+node_modules/
+habit_tracker.db
+*.log
+.DS_Store

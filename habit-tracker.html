@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Habit Tracker - Consistency Dashboard</title>
+    <link rel="stylesheet" href="habit-tracker.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Header Section -->
+        <div class="header-section">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                <h1 class="dashboard-title" style="margin: 0;">Dashboard</h1>
+                <div class="data-actions" style="display: flex; gap: 10px;">
+                    <button onclick="exportData()" class="export-btn" title="Export your data to a file">📥 Export Data</button>
+                    <button onclick="document.getElementById('import-file').click()" class="import-btn" title="Import data from a file">📤 Import Data</button>
+                    <input type="file" id="import-file" accept=".json" style="display: none;" onchange="importData(event)">
+                </div>
+            </div>
+            <div class="header-info">
+                <div class="month-progress">
+                    <div class="month-bar">
+                        <button onclick="changeMonth(-1)" class="month-nav-btn" title="Previous month">‹</button>
+                        <span id="current-month">Loading...</span>
+                        <button onclick="changeMonth(1)" class="month-nav-btn" title="Next month">›</button>
+                        <button onclick="goToToday()" class="today-btn" title="Go to current month">Today</button>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="overall-progress">0%</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="active-days">
+                    <label>Active Days:</label>
+                    <div class="day-checkboxes">
+                        <label><input type="checkbox" class="active-day" value="0" checked> Sun</label>
+                        <label><input type="checkbox" class="active-day" value="1" checked> Mon</label>
+                        <label><input type="checkbox" class="active-day" value="2" checked> Tue</label>
+                        <label><input type="checkbox" class="active-day" value="3" checked> Wed</label>
+                        <label><input type="checkbox" class="active-day" value="4" checked> Thu</label>
+                        <label><input type="checkbox" class="active-day" value="5" checked> Fri</label>
+                        <label><input type="checkbox" class="active-day" value="6" checked> Sat</label>
+                    </div>
+                </div>
+                <div class="notes-section">
+                    <label>General Notes:</label>
+                    <textarea id="general-notes" placeholder="Write down general notes..."></textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- Habits Section -->
+        <div class="habits-section">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                <h2 style="margin: 0;">Habits</h2>
+                <div>
+                    <input type="text" id="new-habit-input" placeholder="New habit name" style="padding: 8px; margin-right: 10px; border: 1px solid #ddd; border-radius: 4px;">
+                    <button onclick="addHabit()">+ Add Habit</button>
+                </div>
+            </div>
+            <div class="habits-container">
+                <div class="habits-list">
+                    <div class="habits-header">
+                        <span>Habit</span>
+                        <span>Total</span>
+                    </div>
+                    <div id="habits-list"></div>
+                </div>
+                <div class="habits-grid-container">
+                    <div class="days-header" id="days-header"></div>
+                    <div class="daily-percentages" id="daily-percentages"></div>
+                    <div class="habits-grid" id="habits-grid"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Progress Charts Section -->
+        <div class="charts-section">
+            <div class="weekly-charts">
+                <h3>Weekly Done %</h3>
+                <div class="donut-charts" id="weekly-charts"></div>
+            </div>
+            <div class="month-summary">
+                <h3>Month Summary</h3>
+                <canvas id="month-chart"></canvas>
+            </div>
+        </div>
+
+        <!-- Goals and Events Section -->
+        <div class="goals-events-section">
+            <div class="goals-column">
+                <div class="monthly-goals">
+                    <h3>General Monthly Goals</h3>
+                    <div id="monthly-goals-list"></div>
+                </div>
+                <div class="weekly-goals">
+                    <h3>Weekly Goals</h3>
+                    <div id="weekly-goals-list"></div>
+                </div>
+                <div class="daily-goals">
+                    <h3>Daily Goals</h3>
+                    <div id="daily-goals-list"></div>
+                </div>
+            </div>
+            <div class="events-column">
+                <div class="important-events">
+                    <h3>Important Events</h3>
+                    <table class="events-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Event</th>
+                                <th>Done</th>
+                            </tr>
+                        </thead>
+                        <tbody id="events-body">
+                            <tr>
+                                <td><input type="date" class="event-date"></td>
+                                <td><input type="text" class="event-name" placeholder="Event name"></td>
+                                <td><input type="checkbox" class="event-done"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <button onclick="addEventRow()">+ Add Event</button>
+                </div>
+                <div class="monthly-bills">
+                    <h3>Monthly Bills</h3>
+                    <table class="bills-table">
+                        <thead>
+                            <tr>
+                                <th>Bill</th>
+                                <th>Due Date</th>
+                                <th>Amount</th>
+                                <th>Paid</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bills-body">
+                            <tr>
+                                <td><input type="text" class="bill-name" placeholder="Bill name"></td>
+                                <td><input type="date" class="bill-date"></td>
+                                <td><input type="number" class="bill-amount" placeholder="0.00"></td>
+                                <td><input type="checkbox" class="bill-paid"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <button onclick="addBillRow()">+ Add Bill</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="api-service.js"></script>
+    <script src="habit-tracker.js"></script>
+</body>
+</html>
